@@ -155,6 +155,15 @@ input[type="password"]:focus {
   margin-bottom: 18px;
 }
 
+.primary.primary-enabled {
+  background: var(--action);
+  cursor: pointer;
+}
+
+.primary:disabled {
+  opacity: 0.9;
+}
+
 .or {
   text-align: center;
   color: var(--muted);
@@ -279,6 +288,7 @@ input[type="password"]:focus {
   width: 14px;
   height: 14px;
   margin: 0;
+  accent-color: var(--action);
 }
 
 .forgot {
@@ -308,6 +318,51 @@ input[type="password"]:focus {
   text-decoration: none;
 }
 
+.profile-page {
+  padding-top: 64px;
+}
+
+.profile-card {
+  width: min(520px, 100%);
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #c9c9c9;
+  flex-shrink: 0;
+}
+
+.profile-title {
+  text-align: left;
+  margin: 0 0 6px;
+}
+
+.profile-subhead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.profile-body {
+  display: grid;
+  gap: 16px;
+}
+
+.profile-text {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
 @media (max-width: 600px) {
   .card {
     padding: 20px 20px 32px;
@@ -329,5 +384,10 @@ input[type="password"]:focus {
 
   .login-top {
     margin: 0 -20px 24px;
+  }
+
+  .profile-header {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

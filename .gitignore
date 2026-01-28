@@ -24,3 +24,11 @@ dist-ssr
 *.sw?
 .env
 tmp/
+
+.env
+tmp/
+
+.env
+tmp/
+
+client_secret_*.json

@@ -12,6 +12,10 @@ function SignUp() {
   })
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  const isFormReady = Boolean(
+    formValues.name.trim() && formValues.email.trim() && formValues.password.trim(),
+  )
+  const isButtonActive = isFormReady && !loading
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -23,8 +27,8 @@ function SignUp() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (!formValues.email || !formValues.password) {
-      window.alert('Please enter an email and password.')
+    if (!isFormReady) {
+      window.alert('Please fill in all fields.')
       return
     }
 
@@ -41,7 +45,19 @@ function SignUp() {
     setLoading(false)
 
     if (error) {
+      const message = error.message.toLowerCase()
+      if (message.includes('already') || message.includes('registered') || message.includes('exists')) {
+        window.alert('This email address already has an account. Please log in.')
+        navigate('/login')
+        return
+      }
       window.alert(error.message)
+      return
+    }
+
+    if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      window.alert('This email address already has an account. Please log in.')
+      navigate('/login')
       return
     }
 
@@ -51,6 +67,19 @@ function SignUp() {
     }
 
     window.alert('Check your email to confirm your account.')
+  }
+
+  const handleOAuth = async (provider) => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${window.location.origin}/home`,
+      },
+    })
+
+    if (error) {
+      window.alert(error.message)
+    }
   }
 
   const handleSignOut = async () => {
@@ -160,14 +189,23 @@ function SignUp() {
             <a href="#">Privacy Policy</a>.
           </div>
 
-          <button className="primary" type="submit" disabled={loading} aria-disabled={loading}>
+          <button
+            className={`primary ${isButtonActive ? 'primary-enabled' : ''}`}
+            type="submit"
+            disabled={!isFormReady || loading}
+            aria-disabled={!isFormReady || loading}
+          >
             Create an account
           </button>
         </form>
 
         <div className="or">OR Continue with</div>
         <div className="social">
-          <button type="button" aria-label="Continue with Facebook">
+          <button
+            type="button"
+            aria-label="Continue with Facebook"
+            onClick={() => handleOAuth('facebook')}
+          >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="12" cy="12" r="10" fill="#1877F2" />
               <path
@@ -177,7 +215,11 @@ function SignUp() {
             </svg>
             Facebook
           </button>
-          <button type="button" aria-label="Continue with Google">
+          <button
+            type="button"
+            aria-label="Continue with Google"
+            onClick={() => handleOAuth('google')}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.7 4.7 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"
@@ -198,7 +240,7 @@ function SignUp() {
             </svg>
             Google
           </button>
-          <button type="button" aria-label="Continue with Apple">
+          <button type="button" aria-label="Continue with Apple" onClick={() => handleOAuth('apple')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M16.2 6.3c.9-1.1.8-2.7.8-3.1-1.2.1-2.6.8-3.4 1.9-.8 1-.9 2.6-.8 3.1 1.3.1 2.6-.7 3.4-1.9z"

@@ -9,8 +9,14 @@ function LogIn() {
     email: '',
     password: '',
   })
+  const [rememberMe, setRememberMe] = useState(() => {
+    if (typeof window === 'undefined') return true
+    return window.localStorage.getItem('rememberMe') !== 'false'
+  })
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
+  const isFormReady = Boolean(formValues.email.trim() && formValues.password.trim())
+  const isButtonActive = isFormReady && !loading
 
   const handleChange = (event) => {
     const { name, value } = event.target
@@ -22,12 +28,13 @@ function LogIn() {
 
   const handleSubmit = async (event) => {
     event.preventDefault()
-    if (!formValues.email || !formValues.password) {
+    if (!isFormReady) {
       window.alert('Please enter your email and password.')
       return
     }
 
     setLoading(true)
+    window.localStorage.setItem('rememberMe', rememberMe ? 'true' : 'false')
     const { error } = await supabase.auth.signInWithPassword({
       email: formValues.email,
       password: formValues.password,
@@ -40,6 +47,19 @@ function LogIn() {
     }
 
     navigate('/home')
+  }
+
+  const handleOAuth = async (provider) => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider,
+      options: {
+        redirectTo: `${window.location.origin}/home`,
+      },
+    })
+
+    if (error) {
+      window.alert(error.message)
+    }
   }
 
   const handleSignOut = async () => {
@@ -88,7 +108,11 @@ function LogIn() {
         ) : null}
 
         <div className="social social-stack">
-          <button type="button" aria-label="Continue with Google">
+          <button
+            type="button"
+            aria-label="Continue with Google"
+            onClick={() => handleOAuth('google')}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.7 4.7 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"
@@ -109,7 +133,11 @@ function LogIn() {
             </svg>
             Continue with Google
           </button>
-          <button type="button" aria-label="Continue with Facebook">
+          <button
+            type="button"
+            aria-label="Continue with Facebook"
+            onClick={() => handleOAuth('facebook')}
+          >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle cx="12" cy="12" r="10" fill="#1877F2" />
               <path
@@ -119,7 +147,7 @@ function LogIn() {
             </svg>
             Continue with Facebook
           </button>
-          <button type="button" aria-label="Continue with Apple">
+          <button type="button" aria-label="Continue with Apple" onClick={() => handleOAuth('apple')}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M16.2 6.3c.9-1.1.8-2.7.8-3.1-1.2.1-2.6.8-3.4 1.9-.8 1-.9 2.6-.8 3.1 1.3.1 2.6-.7 3.4-1.9z"
@@ -139,11 +167,11 @@ function LogIn() {
         </div>
 
         <form className="form" onSubmit={handleSubmit}>
-          <label htmlFor="loginEmail">Email address or user name</label>
+          <label htmlFor="loginEmail">Email address</label>
           <input
             id="loginEmail"
             name="email"
-            type="text"
+            type="email"
             value={formValues.email}
             onChange={handleChange}
           />
@@ -182,15 +210,28 @@ function LogIn() {
 
           <div className="login-meta">
             <label className="remember">
-              <input type="checkbox" defaultChecked />
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(event) => {
+                  const nextValue = event.target.checked
+                  setRememberMe(nextValue)
+                  window.localStorage.setItem('rememberMe', nextValue ? 'true' : 'false')
+                }}
+              />
               Remember me
             </label>
-            <a href="#" className="forgot">
-              Forget your password
-            </a>
+            <Link to="/forgot-password" className="forgot">
+              Forgot your password?
+            </Link>
           </div>
 
-          <button className="primary" type="submit" disabled={loading} aria-disabled={loading}>
+          <button
+            className={`primary ${isButtonActive ? 'primary-enabled' : ''}`}
+            type="submit"
+            disabled={!isFormReady || loading}
+            aria-disabled={!isFormReady || loading}
+          >
             Log in
           </button>
         </form>
